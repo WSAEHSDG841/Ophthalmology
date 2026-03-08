@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boai.ophthalmology.mapper.MedicalRecordMapper">
+
+    <!-- 查询患者的病历列表（包含关联信息） -->
+    <select id="selectMedicalRecordsByPatientId" resultType="com.boai.ophthalmology.vo.MedicalRecordVO">
+        SELECT
+            mr.record_id,
+            mr.appointment_id,
+            a.appointment_no,
+            mr.patient_id,
+            p.real_name AS patient_name,
+            mr.doctor_id,
+            d.real_name AS doctor_name,
+            mr.dept_id,
+            dept.dept_name,
+            mr.visit_time,
+            mr.chief_complaint,
+            mr.present_illness,
+            mr.diagnosis,
+            mr.treatment_plan,
+            mr.doctor_advice,
+            mr.create_time
+        FROM medical_record mr
+        LEFT JOIN appointment a ON mr.appointment_id = a.appointment_id
+        LEFT JOIN sys_user p ON mr.patient_id = p.user_id
+        LEFT JOIN sys_user d ON mr.doctor_id = d.user_id
+        LEFT JOIN department dept ON mr.dept_id = dept.dept_id
+        WHERE mr.patient_id = #{patientId}
+        ORDER BY mr.visit_time DESC
+    </select>
+
+</mapper>

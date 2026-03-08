@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boai.ophthalmology.mapper.AppointmentMapper">
+
+    <!-- 查询患者的预约列表 -->
+    <select id="selectAppointmentsByPatientId" resultType="com.boai.ophthalmology.vo.AppointmentVO">
+        SELECT
+            a.appointment_id,
+            a.appointment_no,
+            a.patient_id,
+            p.real_name AS patient_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.dept_id,
+            dept.dept_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.symptom_desc,
+            a.appointment_type,
+            a.status,
+            a.register_time,
+            a.visit_time
+        FROM appointment a
+        LEFT JOIN sys_user p ON a.patient_id = p.user_id
+        LEFT JOIN sys_user d ON a.doctor_id = d.user_id
+        LEFT JOIN department dept ON a.dept_id = dept.dept_id
+        WHERE a.patient_id = #{patientId}
+        ORDER BY a.appointment_date DESC, a.register_time DESC
+    </select>
+
+    <!-- 根据预约ID查询预约详情 -->
+    <select id="selectAppointmentById" resultType="com.boai.ophthalmology.vo.AppointmentVO">
+        SELECT
+            a.appointment_id,
+            a.appointment_no,
+            a.patient_id,
+            p.real_name AS patient_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.dept_id,
+            dept.dept_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.symptom_desc,
+            a.appointment_type,
+            a.status,
+            a.register_time,
+            a.visit_time
+        FROM appointment a
+        LEFT JOIN sys_user p ON a.patient_id = p.user_id
+        LEFT JOIN sys_user d ON a.doctor_id = d.user_id
+        LEFT JOIN department dept ON a.dept_id = dept.dept_id
+        WHERE a.appointment_id = #{appointmentId}
+    </select>
+
+    <!-- 查询医生的预约列表 -->
+    <select id="selectAppointmentsByDoctorId" resultType="com.boai.ophthalmology.vo.AppointmentVO">
+        SELECT
+            a.appointment_id,
+            a.appointment_no,
+            a.patient_id,
+            p.real_name AS patient_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.dept_id,
+            dept.dept_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.symptom_desc,
+            a.appointment_type,
+            a.status,
+            a.register_time,
+            a.visit_time
+        FROM appointment a
+        LEFT JOIN sys_user p ON a.patient_id = p.user_id
+        LEFT JOIN sys_user d ON a.doctor_id = d.user_id
+        LEFT JOIN department dept ON a.dept_id = dept.dept_id
+        WHERE a.doctor_id = #{doctorId}
+        AND a.payment_status = 1
+        ORDER BY a.appointment_date DESC, a.register_time DESC
+    </select>
+
+    <!-- 分页查询预约列表 -->
+    <select id="selectAppointmentPage" resultType="com.boai.ophthalmology.vo.AppointmentVO">
+        SELECT
+            a.appointment_id,
+            a.appointment_no,
+            a.patient_id,
+            p.real_name AS patient_name,
+            a.doctor_id,
+            d.real_name AS doctor_name,
+            a.dept_id,
+            dept.dept_name,
+            a.appointment_date,
+            a.appointment_time,
+            a.symptom_desc,
+            a.appointment_type,
+            a.status,
+            a.register_time,
+            a.visit_time
+        FROM appointment a
+        LEFT JOIN sys_user p ON a.patient_id = p.user_id
+        LEFT JOIN sys_user d ON a.doctor_id = d.user_id
+        LEFT JOIN department dept ON a.dept_id = dept.dept_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (a.appointment_no LIKE CONCAT('%', #{keyword}, '%')
+                OR p.real_name LIKE CONCAT('%', #{keyword}, '%')
+                OR p.phone LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+            <if test="date != null and date != ''">
+                AND a.appointment_date = #{date}
+            </if>
+        </where>
+        ORDER BY a.appointment_date DESC, a.appointment_time ASC
+    </select>
+
+</mapper>

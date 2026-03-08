@@ -1,0 +1,30 @@
+{
+  "groups": [
+    {
+      "name": "jwt",
+      "type": "com.boai.ophthalmology.config.JwtConfig",
+      "sourceType": "com.boai.ophthalmology.config.JwtConfig"
+    }
+  ],
+  "properties": [
+    {
+      "name": "jwt.expire",
+      "type": "java.lang.Long",
+      "description": "过期时间（秒）",
+      "sourceType": "com.boai.ophthalmology.config.JwtConfig"
+    },
+    {
+      "name": "jwt.header",
+      "type": "java.lang.String",
+      "description": "Header 名称",
+      "sourceType": "com.boai.ophthalmology.config.JwtConfig"
+    },
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "密钥",
+      "sourceType": "com.boai.ophthalmology.config.JwtConfig"
+    }
+  ],
+  "hints": []
+}

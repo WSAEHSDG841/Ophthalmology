@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boai.ophthalmology.mapper.DoctorInfoMapper">
+
+    <!-- 查询医生列表 -->
+    <select id="selectDoctorList" resultType="com.boai.ophthalmology.vo.DoctorVO">
+        SELECT
+            di.doctor_id,
+            u.real_name,
+            di.dept_id,
+            d.dept_name,
+            di.title,
+            di.specialty,
+            di.work_schedule,
+            di.consultation_fee,
+            di.max_appointments,
+            u.phone,
+            u.gender
+        FROM doctor_info di
+        LEFT JOIN sys_user u ON di.doctor_id = u.user_id
+        LEFT JOIN department d ON di.dept_id = d.dept_id
+        WHERE u.status = 1
+        <if test="deptId != null">
+            AND di.dept_id = #{deptId}
+        </if>
+        ORDER BY di.dept_id, di.doctor_id
+    </select>
+
+    <!-- 根据医生ID查询医生详情 -->
+    <select id="selectDoctorById" resultType="com.boai.ophthalmology.vo.DoctorVO">
+        SELECT
+            di.doctor_id,
+            u.real_name,
+            di.dept_id,
+            d.dept_name,
+            di.title,
+            di.specialty,
+            di.work_schedule,
+            di.consultation_fee,
+            di.max_appointments,
+            u.phone,
+            u.gender
+        FROM doctor_info di
+        LEFT JOIN sys_user u ON di.doctor_id = u.user_id
+        LEFT JOIN department d ON di.dept_id = d.dept_id
+        WHERE di.doctor_id = #{doctorId}
+    </select>
+
+</mapper>

@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boai.ophthalmology.mapper.PrescriptionMapper">
+
+    <resultMap id="PrescriptionVOMap" type="com.boai.ophthalmology.vo.PrescriptionVO">
+        <id column="prescription_id" property="prescriptionId"/>
+        <result column="prescription_no" property="prescriptionNo"/>
+        <result column="patient_id" property="patientId"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="diagnosis" property="diagnosis"/>
+        <result column="prescription_type" property="prescriptionType"/>
+        <result column="status" property="status"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="create_time" property="createTime"/>
+        <collection property="details" ofType="com.boai.ophthalmology.vo.PrescriptionDetailVO">
+            <id column="detail_id" property="detailId"/>
+            <result column="medicine_name" property="medicineName"/>
+            <result column="medicine_spec" property="medicineSpec"/>
+            <result column="quantity" property="quantity"/>
+            <result column="unit_price" property="unitPrice"/>
+            <result column="subtotal" property="subtotal"/>
+            <result column="dosage" property="dosage"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectPrescriptionListByPatientId" resultMap="PrescriptionVOMap">
+        SELECT
+            p.prescription_id,
+            p.prescription_no,
+            u.real_name AS doctor_name,
+            p.diagnosis,
+            p.prescription_type,
+            p.status,
+            p.payment_status,
+            p.total_amount,
+            p.create_time,
+            pd.detail_id,
+            m.medicine_name,
+            m.specification AS medicine_spec,
+            pd.quantity,
+            pd.unit_price,
+            pd.total_price AS subtotal,
+            pd.dosage
+        FROM prescription p
+        LEFT JOIN sys_user u ON p.doctor_id = u.user_id
+        LEFT JOIN prescription_detail pd ON p.prescription_id = pd.prescription_id
+        LEFT JOIN medicine m ON pd.medicine_id = m.medicine_id
+        WHERE p.patient_id = #{patientId}
+        ORDER BY p.create_time DESC
+    </select>
+
+    <select id="selectPrescriptionById" resultMap="PrescriptionVOMap">
+        SELECT
+            p.prescription_id,
+            p.prescription_no,
+            u.real_name AS doctor_name,
+            p.diagnosis,
+            p.prescription_type,
+            p.status,
+            p.payment_status,
+            p.total_amount,
+            p.create_time,
+            pd.detail_id,
+            m.medicine_name,
+            m.specification AS medicine_spec,
+            pd.quantity,
+            pd.unit_price,
+            pd.total_price AS subtotal,
+            pd.dosage
+        FROM prescription p
+        LEFT JOIN sys_user u ON p.doctor_id = u.user_id
+        LEFT JOIN prescription_detail pd ON p.prescription_id = pd.prescription_id
+        LEFT JOIN medicine m ON pd.medicine_id = m.medicine_id
+        WHERE p.prescription_id = #{prescriptionId}
+    </select>
+
+    <select id="selectPendingDispensePrescriptions" resultMap="PrescriptionVOMap">
+        SELECT
+            p.prescription_id,
+            p.prescription_no,
+            p.patient_id,
+            u.real_name AS doctor_name,
+            patient.real_name AS patient_name,
+            p.diagnosis,
+            p.prescription_type,
+            p.status,
+            p.payment_status,
+            p.total_amount,
+            p.create_time,
+            pd.detail_id,
+            m.medicine_name,
+            m.specification AS medicine_spec,
+            pd.quantity,
+            pd.unit_price,
+            pd.total_price AS subtotal,
+            pd.dosage
+        FROM prescription p
+        LEFT JOIN sys_user u ON p.doctor_id = u.user_id
+        LEFT JOIN sys_user patient ON p.patient_id = patient.user_id
+        LEFT JOIN prescription_detail pd ON p.prescription_id = pd.prescription_id
+        LEFT JOIN medicine m ON pd.medicine_id = m.medicine_id
+        WHERE p.payment_status = 1 AND p.status = 1
+        ORDER BY p.create_time DESC
+    </select>
+
+</mapper>

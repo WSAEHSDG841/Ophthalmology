@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.boai.ophthalmology.mapper.ExamApplicationMapper">
+
+    <resultMap id="ExamApplicationVOMap" type="com.boai.ophthalmology.vo.ExamApplicationVO">
+        <id column="application_id" property="applicationId"/>
+        <result column="application_no" property="applicationNo"/>
+        <result column="appointment_no" property="appointmentNo"/>
+        <result column="patient_name" property="patientName"/>
+        <result column="doctor_name" property="doctorName"/>
+        <result column="exam_item_name" property="examItemName"/>
+        <result column="exam_fee" property="examFee"/>
+        <result column="clinical_diagnosis" property="clinicalDiagnosis"/>
+        <result column="exam_purpose" property="examPurpose"/>
+        <result column="status" property="status"/>
+        <result column="payment_status" property="paymentStatus"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectApplicationListByPatientId" resultMap="ExamApplicationVOMap">
+        SELECT
+            ea.application_id,
+            ea.application_no,
+            a.appointment_no,
+            u1.real_name AS patient_name,
+            u2.real_name AS doctor_name,
+            ei.item_name AS exam_item_name,
+            ei.price AS exam_fee,
+            ea.clinical_diagnosis,
+            ea.exam_purpose,
+            ea.status,
+            ea.payment_status,
+            ea.create_time
+        FROM exam_application ea
+        LEFT JOIN appointment a ON ea.appointment_id = a.appointment_id
+        LEFT JOIN sys_user u1 ON ea.patient_id = u1.user_id
+        LEFT JOIN sys_user u2 ON ea.doctor_id = u2.user_id
+        LEFT JOIN exam_item_dict ei ON ea.exam_item_id = ei.item_id
+        WHERE ea.patient_id = #{patientId}
+        ORDER BY ea.create_time DESC
+    </select>
+
+    <select id="selectApplicationById" resultMap="ExamApplicationVOMap">
+        SELECT
+            ea.application_id,
+            ea.application_no,
+            a.appointment_no,
+            u1.real_name AS patient_name,
+            u2.real_name AS doctor_name,
+            ei.item_name AS exam_item_name,
+            ei.price AS exam_fee,
+            ea.clinical_diagnosis,
+            ea.exam_purpose,
+            ea.status,
+            ea.payment_status,
+            ea.create_time
+        FROM exam_application ea
+        LEFT JOIN appointment a ON ea.appointment_id = a.appointment_id
+        LEFT JOIN sys_user u1 ON ea.patient_id = u1.user_id
+        LEFT JOIN sys_user u2 ON ea.doctor_id = u2.user_id
+        LEFT JOIN exam_item_dict ei ON ea.exam_item_id = ei.item_id
+        WHERE ea.application_id = #{applicationId}
+    </select>
+
+</mapper>
